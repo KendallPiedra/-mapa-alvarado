@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de mosaicos — Cantón de Alvarado, Cartago</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+  html, body { height: 100%; margin: 0; font: 13px/1.4 sans-serif; }
+  #mapa { position: absolute; inset: 0; background: #dedbd3; }
+  .panel { background: #fff; padding: 8px 12px; border-radius: 6px; box-shadow: 0 1px 5px rgba(0,0,0,.3); }
+  .panel h1 { font-size: 16px; margin: 0; }
+  .leyenda { max-height: 70vh; overflow: auto; }
+  .leyenda h2 { font-size: 12px; margin: 8px 0 2px; }
+  .leyenda div { display: flex; align-items: center; gap: 6px; }
+  .leyenda img { width: 15px; height: 15px; }
+  .leyenda .l { display: inline-block; width: 24px; }
+  .leyenda .a { display: inline-block; width: 18px; height: 11px; border: 1px solid; }
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+// Única capa: los mosaicos PNG exportados por TileMill (sin capas vectoriales ni mapa base de OSM).
+const extension = L.latLngBounds([9.8679, -83.8466], [10.0207, -83.7569]);
+const mapa = L.map('mapa', { minZoom: 11, maxZoom: 17, maxBounds: extension.pad(0.25) });
+mapa.fitBounds(extension);
+
+L.tileLayer('tiles/{z}/{x}/{y}.png', {
+  minZoom: 11, maxZoom: 17, bounds: extension,
+  attribution: 'Mosaicos: TileMill · Datos: Atlas CR 2008, IGN, MEP, ' +
+               '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, geo_hitos · Íconos: Maki'
+}).addTo(mapa);
+
+// Título con el zoom actual
+const titulo = L.control({ position: 'topright' });
+titulo.onAdd = () => L.DomUtil.create('div', 'panel');
+titulo.addTo(mapa);
+const verZoom = () => titulo.getContainer().innerHTML =
+  `<h1>Cantón de Alvarado, Cartago</h1>Zoom ${mapa.getZoom()}`;
+mapa.on('zoomend', verZoom);
+verZoom();
+
+// Leyenda
+const ic = (f, t) => `<div><img src="iconos/${f}.svg" alt="">${t}</div>`;
+const ln = (c, t, e = 'solid') => `<div><span class="l" style="border-top:3px ${e} ${c}"></span>${t}</div>`;
+const ar = (f, b, t) => `<div><span class="a" style="background:${f};border-color:${b}"></span>${t}</div>`;
+const leyenda = L.control({ position: 'bottomright' });
+leyenda.onAdd = () => {
+  const d = L.DomUtil.create('div', 'panel leyenda');
+  d.innerHTML = '<h2>Límites y relieve</h2>' +
+    ln('#6a4c8a', 'Límite distrital', 'dashed') + ln('#b98d5c', 'Curva de nivel (200, 100 y 50 m)') +
+    '<h2>Carreteras</h2>' +
+    ln('#d7301f', 'Primaria') + ln('#ef8a22', 'Secundaria') + ln('#d4a017', 'Terciaria') +
+    ln('#6f6f6f', 'Cantonal') + ln('#8e5aa8', 'Urbana') + ln('#a5896b', 'Vecinal') + ln('#b3aea6', 'Calle') +
+    '<h2>Hidrografía</h2>' +
+    ln('#3f86cf', 'Río') + ln('#69a7de', 'Quebrada') + ar('#9ec9e8', '#3f86cf', 'Embalse') +
+    '<h2>Áreas</h2>' +
+    ar('#e6efc8', '#7a8f3a', 'Plaza de deportes') + ar('#b5df9a', '#4f9a36', 'Parque') +
+    ar('#a9cc8e', '#7fae63', 'Bosque') + ar('#dcebbf', '#b5d08a', 'Pastizal') + ar('#cdd7c3', '#8a9d7c', 'Cementerio') +
+    '<h2>Servicios</h2>' +
+    ic('hospital', 'Hospital') + ic('doctor', 'Clínica / EBAIS') + ic('school', 'Escuela / colegio') +
+    ic('bank', 'Banco') + ic('fuel', 'Gasolinera') + ic('lodging', 'Hotel') +
+    '<h2>Comercios</h2>' +
+    ic('convenience', 'Abastecedor') + ic('grocery', 'Supermercado') + ic('bakery', 'Panadería') +
+    ic('restaurant', 'Restaurante') + ic('fast-food', 'Soda') + ic('cafe', 'Cafetería') + ic('bar', 'Bar') +
+    ic('pharmacy', 'Farmacia') + ic('hardware', 'Ferretería') + ic('garden-centre', 'Agroservicio') +
+    ic('car-repair', 'Taller mecánico') + ic('clothing-store', 'Ropa y calzado') + ic('shop', 'Bazar / tienda') +
+    ic('mobile-phone', 'Electrónica');
+  L.DomEvent.disableScrollPropagation(d);
+  return d;
+};
+leyenda.addTo(mapa);
+</script>
+</body>
+</html>
